@@ -1,0 +1,454 @@
+/* ================= Theme Configurations ================= */
+
+/* 1. โทนมืด (Dark Mode) - Default */
+:root, [data-theme="dark"] {
+    --bg-main: #0b0f19;         
+    --bg-card: #161b22;         
+    --bg-panel: #1a1e28;        
+    --border-color: #2d3748;    
+    --text-main: #e2e8f0;       
+    --text-muted: #94a3b8;      
+    --text-primary: #60a5fa;    
+    --text-success: #4ade80;
+    --text-warning: #facc15;
+    --text-danger: #f87171;
+    --sidebar-bg: #0d1117;
+    --sidebar-hover: rgba(255,255,255,0.05);
+    
+    /* FullCalendar Dark Overrides */
+    --fc-page-bg-color: transparent;
+    --fc-border-color: #2d3748;
+    --fc-neutral-bg-color: #1a1e28;
+    --fc-neutral-text-color: #e2e8f0;
+    --fc-today-bg-color: rgba(96, 165, 250, 0.15);
+}
+
+/* 2. โทนสว่าง (Light Mode) */
+[data-theme="light"] {
+    --bg-main: #f0f2f5;         
+    --bg-card: #ffffff;         
+    --bg-panel: #f8f9fa;        
+    --border-color: #e9ecef;    
+    --text-main: #333333;       
+    --text-muted: #6c757d;      
+    --text-primary: #1f4e78;    
+    --text-success: #28a745;
+    --text-warning: #ffc107;
+    --text-danger: #dc3545;
+    --sidebar-bg: linear-gradient(180deg, #1f4e78 0%, #163857 100%);
+    --sidebar-hover: rgba(255,255,255,0.1);
+
+    --fc-page-bg-color: transparent;
+    --fc-border-color: #e9ecef;
+    --fc-neutral-bg-color: #f8f9fa;
+    --fc-neutral-text-color: #333333;
+    --fc-today-bg-color: rgba(37, 99, 235, 0.1);
+}
+
+/* 3. โทนสบายตา (Eye Care / Warm Tone) */
+[data-theme="eyecare"] {
+    --bg-main: #f4ebd8;         
+    --bg-card: #fdfaf3;         
+    --bg-panel: #efe5cd;        
+    --border-color: #d6c8a8;    
+    --text-main: #4a4031;       
+    --text-muted: #8c7e63;      
+    --text-primary: #2d4a36;    
+    --text-success: #166534;
+    --text-warning: #b45309;
+    --text-danger: #991b1b;
+    --sidebar-bg: linear-gradient(180deg, #4b5d4e 0%, #303e33 100%);
+    --sidebar-hover: rgba(255,255,255,0.1);
+
+    --fc-page-bg-color: transparent;
+    --fc-border-color: #d6c8a8;
+    --fc-neutral-bg-color: #efe5cd;
+    --fc-neutral-text-color: #4a4031;
+    --fc-today-bg-color: rgba(75, 93, 78, 0.15);
+}
+
+
+/* ================= Reset & Base Layout ================= */
+* { 
+    box-sizing: border-box; 
+    transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+
+body { 
+    font-family: 'Tahoma', sans-serif; 
+    margin: 0; 
+    padding: 0; 
+    display: flex; 
+    height: 100vh; 
+    overflow: hidden; 
+    background: var(--bg-main); 
+    color: var(--text-main); 
+}
+
+.text-primary { color: var(--text-primary) !important; }
+.text-success { color: var(--text-success) !important; }
+.text-warning { color: var(--text-warning) !important; }
+.text-danger { color: var(--text-danger) !important; }
+.text-muted { color: var(--text-muted) !important; }
+.bg-panel { background-color: var(--bg-panel) !important; border: 1px solid var(--border-color); }
+
+.sidebar { 
+    width: 260px; 
+    background: var(--sidebar-bg); 
+    color: white; 
+    display: flex; 
+    flex-direction: column; 
+    flex-shrink: 0; 
+    border-right: 1px solid var(--border-color);
+}
+
+.sidebar-header { 
+    padding: 22px; 
+    font-size: 19px; 
+    font-weight: 800; 
+    text-align: center; 
+    background: rgba(255,255,255,0.02); 
+    border-bottom: 1px solid rgba(255,255,255,0.1); 
+}
+
+.nav-links { 
+    list-style: none; 
+    padding: 0; 
+    margin: 0; 
+}
+
+.nav-links li { 
+    padding: 16px 22px; 
+    cursor: pointer; 
+    border-bottom: 1px solid rgba(255,255,255,0.05); 
+    display: flex; 
+    flex-direction: column; 
+    transition: all 0.3s ease; 
+}
+
+.nav-links li:hover { 
+    background: var(--sidebar-hover); 
+    padding-left: 28px; 
+}
+
+.nav-links li.active { 
+    background: rgba(255,255,255,0.15); 
+    border-left: 5px solid #60a5fa; 
+    font-weight: bold;
+}
+
+.nav-title { font-size: 15px; }
+.nav-icon { margin-right: 10px; font-size: 18px; }
+
+/* โครงสร้างปุ่มเลือกธีมตรงมุมซ้ายล่าง */
+.theme-switcher {
+    padding: 20px;
+    background: rgba(0,0,0,0.25);
+    border-top: 1px solid rgba(255,255,255,0.05);
+}
+.theme-switcher label {
+    display: block;
+    color: rgba(255,255,255,0.7);
+    font-size: 12px;
+    margin-bottom: 8px;
+    font-weight: bold;
+}
+
+.main-area { 
+    flex: 1; 
+    overflow-y: auto; 
+    height: 100vh; 
+    position: relative; 
+}
+
+.content-section { 
+    display: none; 
+    padding: 25px 35px; 
+    min-height: 100%; 
+}
+
+.content-section.active { 
+    display: block; 
+    animation: fadeIn 0.4s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ================= Modern Card UI ================= */
+.modern-card {
+    background: var(--bg-card); 
+    border-radius: 12px; 
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1); 
+    border: 1px solid var(--border-color);
+}
+
+.full-width-container { 
+    width: 100%; 
+    margin: 0 auto; 
+    padding: 25px; 
+}
+
+.full-width-container h2 { font-size: 24px; font-weight: 800; margin-bottom: 5px; margin-top: 0;}
+.full-width-container h3 { font-size: 16px; font-weight: normal; margin-bottom: 15px; margin-top: 0;}
+
+/* ================= 📊 Dashboard KPI Components ================= */
+.dashboard-grid { 
+    display: grid; 
+    grid-template-columns: repeat(4, 1fr); 
+    gap: 20px; 
+    margin-bottom: 30px; 
+}
+
+.kpi-card { 
+    background: var(--bg-card); 
+    padding: 22px; 
+    border-radius: 12px; 
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05); 
+    border: 1px solid var(--border-color);
+    transition: transform 0.2s, box-shadow 0.2s; 
+}
+
+.kpi-blue { border-left: 6px solid #3b82f6; }
+.kpi-green { border-left: 6px solid #22c55e; }
+.kpi-red { border-left: 6px solid #ef4444; }
+.kpi-yellow { border-left: 6px solid #eab308; }
+
+.kpi-card:hover { 
+    transform: translateY(-5px); 
+    box-shadow: 0 8px 15px rgba(0,0,0,0.15); 
+}
+
+.clickable-card:hover { cursor: pointer; } 
+
+.kpi-title { 
+    color: var(--text-muted); 
+    font-size: 14px; 
+    font-weight: bold; 
+    margin-bottom: 12px; 
+}
+
+.kpi-value { font-size: 38px; font-weight: 800; }
+
+/* ================= Standard UI Tables & Buttons ================= */
+table.custom-table { 
+    width: 100%; 
+    border-collapse: collapse; 
+    margin-top: 15px; 
+    font-size: 13px; 
+    border-radius: 8px;
+    overflow: hidden;
+    color: var(--text-main);
+}
+
+table.custom-table th, table.custom-table td { 
+    border: 1px solid var(--border-color); 
+    padding: 12px 10px; 
+    text-align: left; 
+}
+
+table.custom-table th { 
+    background-color: var(--bg-panel); 
+    color: var(--text-primary); 
+    text-align: center; 
+    font-weight: 800; 
+}
+
+.table-hover tbody tr:hover { background-color: var(--bg-panel); }
+
+.clickable-row { cursor: pointer; transition: background 0.2s; }
+.clickable-row:hover td { background-color: var(--bg-panel) !important; }
+
+.clickable-text {
+    color: var(--text-primary);
+    font-weight: bold;
+    text-decoration: underline;
+    cursor: pointer;
+}
+.clickable-text:hover { filter: brightness(1.2); }
+
+.btn { 
+    padding: 8px 16px; 
+    color: white; 
+    border: none; 
+    border-radius: 6px; 
+    font-size: 13px; 
+    font-weight: bold; 
+    cursor: pointer; 
+    transition: all 0.2s; 
+    display: inline-flex; 
+    align-items: center; 
+    justify-content: center; 
+    gap: 6px; 
+    white-space: nowrap; 
+}
+
+.btn-green { background-color: #16a34a; } .btn-green:hover { background-color: #15803d; transform: translateY(-1px); }
+.btn-blue { background-color: #2563eb; } .btn-blue:hover { background-color: #1d4ed8; transform: translateY(-1px); }
+.btn-red { background-color: #dc2626; } .btn-red:hover { background-color: #b91c1c; transform: translateY(-1px); }
+.btn-yellow { background-color: #ca8a04; color: #fff; } .btn-yellow:hover { background-color: #a16207; transform: translateY(-1px); }
+.btn-gray { background-color: #475569; } .btn-gray:hover { background-color: #334155; transform: translateY(-1px); }
+.btn-orange { background-color: #ea580c; color: #fff; } .btn-orange:hover { background-color: #c2410c; transform: translateY(-1px); }
+.center { text-align: center !important; }
+
+/* ================= Form Controls ================= */
+.form-control-theme {
+    background-color: var(--bg-panel);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    padding: 10px;
+    border-radius: 6px;
+    font-family: 'Tahoma';
+    outline: none;
+    transition: border-color 0.2s;
+}
+.form-control-theme:focus { border-color: var(--text-primary); }
+.form-control-theme option { background-color: var(--bg-card); color: var(--text-main); }
+
+/* ================= Dialog Modal Overlays ================= */
+.modal-overlay { 
+    display: none; 
+    position: fixed; 
+    top: 0; left: 0; width: 100%; height: 100%; 
+    background: rgba(0,0,0,0.8); 
+    z-index: 1000; 
+    align-items: center; justify-content: center; 
+    backdrop-filter: blur(5px);
+}
+
+.modal-content { padding: 35px; width: 500px; }
+.modal-content h3 { border-bottom: 2px solid var(--border-color); padding-bottom: 15px; margin-bottom: 25px; text-align: center; font-weight: 800; }
+.form-group { margin-bottom: 18px; }
+.form-group label { display: block; font-weight: bold; margin-bottom: 8px; color: var(--text-muted); font-size: 13px; }
+
+/* ================= PM Creation Forms ================= */
+.pm-header-table { 
+    width: 100%; border-collapse: collapse; margin-bottom: 25px; 
+    border-radius: 8px; overflow: hidden; border: 1px solid var(--border-color);
+}
+.pm-header-table td { padding: 12px; border: 1px solid var(--border-color); vertical-align: middle; }
+.header-title-block { background-color: var(--bg-panel); font-weight: 800; color: var(--text-primary); text-align: center; }
+.header-input-block { background-color: var(--bg-card); }
+.auto-fill-text { background-color: rgba(255,255,255,0.05); color: var(--text-muted); font-weight: bold; }
+
+.volt-container { 
+    display: flex; align-items: center; gap: 8px; margin-top: 8px; 
+    background: rgba(234, 179, 8, 0.1); padding: 6px 10px; border-radius: 6px; border: 1px solid rgba(234, 179, 8, 0.3); 
+}
+.volt-input { width: 70px; padding: 6px; text-align: center; font-weight: bold; border: 1px solid #ca8a04; border-radius: 4px; outline: none; background: var(--bg-panel); color: #fff;}
+
+.upload-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 25px; }
+.upload-card { padding: 20px; background: var(--bg-panel); border: 2px dashed var(--border-color); border-radius: 8px; transition: border-color 0.2s;}
+.upload-card:hover { border-color: var(--text-primary); }
+
+/* ================= Dashboard Filter Buttons ================= */
+.filter-container { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 18px; border-radius: 20px; align-items: center; }
+.filter-btn {
+    background-color: var(--bg-card); color: var(--text-muted); border: 1px solid var(--border-color);
+    padding: 6px 16px; border-radius: 20px; font-size: 13px; font-weight: bold; cursor: pointer; transition: all 0.2s ease;
+}
+.filter-btn:hover { background-color: rgba(255,255,255,0.1); color: #fff;}
+.filter-btn.active { background-color: var(--text-primary); color: #000; border-color: var(--text-primary); box-shadow: 0 0 10px rgba(96, 165, 250, 0.3); }
+
+/* ปรับแต่งปฏิทินให้สวยงาม (Dark Mode) */
+.fc .fc-button-primary { background-color: #2563eb !important; border-color: #2563eb !important; }
+.fc .fc-button-primary:hover { background-color: #1d4ed8 !important; }
+.fc-event { cursor: pointer; border-radius: 4px; padding: 3px; border: none; font-weight: bold;}
+.fc-theme-standard td, .fc-theme-standard th { border-color: var(--border-color); }
+.fc-daygrid-day-number { color: var(--text-muted); text-decoration: none;}
+.fc-col-header-cell-cushion { color: var(--text-muted); text-decoration: none; padding: 8px;}
+
+
+/* ================= 📄 PDF Generation Architecture (กระดาษสว่างเสมอ) ================= */
+
+/* รีเซ็ตค่าตัวนับหน้า (Page Counter) สำหรับ PDF */
+#pdf_preview_area {
+    counter-reset: pdf-page;
+}
+
+.page { 
+    width: 210mm; height: 297mm; padding: 12mm 15mm; margin: 10px auto; 
+    background: white; box-shadow: 0 10px 25px rgba(0,0,0,0.5); 
+    box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; 
+    color: #000; font-family: 'Tahoma', sans-serif; 
+    
+    position: relative;          /* สำคัญสำหรับการวางเลขหน้า */
+    counter-increment: pdf-page; /* เพิ่มตัวนับเมื่อสร้างกระดาษแผ่นใหม่ */
+}
+.page * { transition: none; } /* ป้องกันกระดาษ PDF แสดง Effect เปลี่ยนสีเวลาสลับธีม */
+
+/* สั่งให้แสดงเลขหน้าตรงมุมขวาล่างของกระดาษอัตโนมัติ */
+.page::after {
+    content: counter(pdf-page);
+    position: absolute;
+    bottom: 7mm;
+    right: 10mm;
+    font-size: 12px;
+    font-weight: normal;
+    color: #555;
+    z-index: 10;
+}
+
+.page h2 { text-align: center !important; width: 100%; color: #000; margin: 10px 0 5px 0; font-size: 20px; font-weight: bold; }
+.page h3 { text-align: center !important; width: 100%; color: #333; margin-bottom: 20px; font-size: 16px; font-weight: bold; }
+.page table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12px; color: #000;}
+.page th, .page td { border: 1px solid #000; padding: 6px; text-align: left; vertical-align: middle; line-height: 1.4; }
+.bg-gray { background-color: #e9ecef; text-align: center; font-weight: bold; color: #000; vertical-align: middle; }
+.photo-section { display: flex; flex-direction: column; border: 1px solid #000; margin-top: 15px; box-sizing: border-box; overflow: hidden; }
+.photo-title { background-color: #e9ecef; padding: 6px; text-align: center; font-weight: bold; font-size: 12px; border-bottom: 1px solid #000; flex-shrink: 0; color: #000;}
+.photo-box { flex: 1; padding: 8px; box-sizing: border-box; background-color: #fff; overflow: hidden; }
+.photo-box img { width: 100%; height: 100%; object-fit: contain; border: 1px solid #888; border-radius: 4px; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+.signature-section { display: flex; margin-top: auto; padding-top: 10px; width: 100%; justify-content: space-around; }
+.sig-box { width: 30%; text-align: center; font-size: 12px; line-height: 2.2; color: #000; }
+.report-side-panel { padding: 20px; position: sticky; top: 20px; flex-shrink: 0; display: flex; flex-direction: column; }
+#bulk_print_container { display: none; width: 100%; flex-direction: column; align-items: center; background: var(--bg-main); }
+
+/* ================= 🖨️ OS Print Native Engine Configurations ================= */
+/* ================= 🖨️ OS Print Native Engine Configurations ================= */
+@media print {
+    /* 1. ปลดล็อกความสูงและ Scrollbar ของคอนเทนเนอร์แม่ทั้งหมด เพื่อให้กระดาษไหลลงมาได้ครบทุกหน้า */
+    html, body, .main-area, #section_report, 
+    #section_report > div, 
+    #section_report > div > div:nth-child(2), 
+    #pdf_preview_area, 
+    #bulk_print_container {
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+        display: block !important;
+    }
+
+    /* 2. ซ่อนองค์ประกอบที่ไม่ต้องการตอนปรินต์ */
+    .sidebar, .control-panel, #section_dashboard, #section_project, #section_pm, .report-side-panel, #empty_pdf_state { 
+        display: none !important; 
+    }
+
+    /* 3. ตั้งค่าพื้นหลังและระยะขอบของพื้นที่หลัก */
+    body { background: white !important; }
+    .main-area { flex: none !important; background: white !important; }
+    #section_report { padding: 0 !important; background: white !important; }
+    
+    /* 4. ตั้งค่ากระดาษ A4 */
+    .page { 
+        margin: 0 !important; 
+        box-shadow: none !important; 
+        padding: 12mm 15mm !important; 
+        border: none !important; 
+        height: 297mm !important; 
+        page-break-after: always !important; 
+        display: flex !important; 
+    }
+    
+    /* 5. จัดการโหมดปรินต์ทีละเยอะๆ (Bulk Print) */
+    body.print-all-mode .page:not(.bulk-page) { display: none !important; }
+    body.print-all-mode #bulk_print_container { display: block !important; background: white !important; }
+    body.print-all-mode .bulk-page { display: flex !important; page-break-after: always !important; }
+    
+    @page { size: A4; margin: 0; }
+}
+
+/* ================= Image Preview ================= */
+.preview-container { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 15px; }
+.preview-container img { width: 100px; height: 100px; object-fit: cover; border: 2px solid var(--border-color); border-radius: 6px; }

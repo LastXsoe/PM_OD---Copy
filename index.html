@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบจัดการ PM โครงการ OD MA</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js'></script>
+</head>
+<body>
+
+    <div class="sidebar no-print">
+        <div style="flex: 1;">
+            <div class="sidebar-header">🛠️ PM Dashboard</div>
+            <ul class="nav-links">
+                <li id="tab_dashboard" onclick="switchTab('dashboard')">
+                    <span class="nav-title"><span class="nav-icon">📊</span>ภาพรวม (Dashboard)</span>
+                </li>
+                <li id="tab_project" onclick="switchTab('project')">
+                    <span class="nav-title"><span class="nav-icon">📁</span>โครงการ OD MA</span>
+                </li>
+                <li id="tab_pm" onclick="switchTab('pm')">
+                    <span class="nav-title"><span class="nav-icon">📝</span>บันทึกข้อมูล PM</span>
+                </li>
+                <li id="tab_report" onclick="switchTab('report')">
+                    <span class="nav-title"><span class="nav-icon">📑</span>ออกรายงาน (PDF)</span>
+                </li>
+            </ul>
+        </div>
+        
+        <!-- เมนูเลือกธีมสี มุมซ้ายล่าง -->
+        <div class="theme-switcher">
+            <label>🎨 เลือกธีมสีระบบ:</label>
+            <select id="theme_selector" class="form-control-theme" style="width: 100%; font-size: 13px;" onchange="changeTheme(this.value)">
+                <option value="dark">🌙 โทนมืด (Dark)</option>
+                <option value="light">☀️ โทนสว่าง (Light)</option>
+                <option value="eyecare">🌿 โทนสบายตา (Eye Care)</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="main-area" id="main_area">
+        
+        <div id="section_dashboard" class="content-section">
+            <div style="width: 100%; margin: 0 auto;">
+                
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; flex-wrap: wrap; gap: 15px;">
+                    <h2 class="text-primary" style="margin: 0; font-size: 28px; font-weight: 800;">📊 ภาพรวมระบบบำรุงรักษา</h2>
+                    <div id="dash_round_filter_container" class="bg-panel filter-container">
+                        <span class="text-primary" style="font-weight: bold; font-size: 14px; margin-right: 5px;">🔍 เลือกรอบ PM:</span>
+                        <button class="filter-btn active" onclick="setDashboardRoundFilter('')">รวมทั้งหมด</button>
+                    </div>
+                </div>
+                
+                <div class="dashboard-grid">
+                    <div class="kpi-card clickable-card kpi-blue" onclick="switchTab('report')" title="คลิกเพื่อสลับไปหน้าดูใบงานและออก PDF">
+                        <div class="kpi-title">ใบรายงาน PM ทั้งหมด (ใบ) 👆</div>
+                        <div class="kpi-value text-primary" id="dash_total_pm">0</div>
+                    </div>
+                    
+                    <div class="kpi-card clickable-card kpi-green" onclick="switchTab('project')" title="คลิกเพื่อดูสถานะแต่ละจุดในตารางโครงการ">
+                        <div class="kpi-title">ความคืบหน้าการเข้า PM (ตำแหน่ง) 👆</div>
+                        <div class="kpi-value text-success" style="display: flex; align-items: baseline; gap: 5px;">
+                            <span id="dash_unique_station">0</span>
+                            <span style="font-size: 20px; opacity: 0.6;">/ <span id="dash_total_station">0</span></span>
+                        </div>
+                        <div style="font-size: 12px; opacity: 0.6; margin-top: 5px;">
+                            คิดเป็น <span id="dash_progress_percent">0</span>% ของตำแหน่งติดตั้งทั้งหมด
+                        </div>
+                    </div>
+
+                    <div class="kpi-card kpi-red">
+                        <div class="kpi-title">อุปกรณ์ที่พบการชำรุด (รายการ)</div>
+                        <div class="kpi-value text-danger" id="dash_defects">0</div>
+                    </div>
+                    <div class="kpi-card kpi-yellow">
+                        <div class="kpi-title">อัตราการพบปัญหา (Defect Rate)</div>
+                        <div class="kpi-value text-warning" id="dash_defect_rate">0%</div>
+                    </div>
+                </div>
+
+                <div class="full-width-container modern-card" style="margin-top: 20px; margin-bottom: 20px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px;">
+                        <h3 class="text-primary" style="margin: 0; font-weight: bold;">📅 ปฏิทินปฏิบัติงาน PM</h3>
+                        
+                        <div class="bg-panel" style="display: flex; gap: 10px; align-items: center; padding: 10px; border-radius: 8px;">
+                            <span class="text-primary" style="font-size: 13px; font-weight: bold;">วางแผนเข้า PM:</span>
+                            <input type="date" id="plan_date" class="form-control-theme">
+                            <select id="plan_location" class="form-control-theme" style="max-width: 250px;">
+                                <option value="">-- เลือกหมายเลข TOR เพื่อวางแผน --</option>
+                            </select>
+                            <button class="btn btn-green" style="padding: 6px 12px; font-size: 13px;" onclick="addPlannedPM()">➕ เพิ่มแผน</button>
+                            <button class="btn btn-red" style="padding: 6px 12px; font-size: 13px;" onclick="clearPlannedPM()" title="ล้างแผนทั้งหมด">🗑️</button>
+                        </div>
+                    </div>
+                    <div id="calendar" style="padding: 10px; min-height: 500px;"></div>
+                </div>
+
+                <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+                    <div class="full-width-container modern-card" style="flex: 2; padding: 20px; margin: 0;">
+                        <h3 class="text-primary" style="margin-top: 0; font-weight: bold;">🕒 ความเคลื่อนไหวล่าสุด (5 รายการ)</h3>
+                        <table class="custom-table table-hover">
+                            <thead>
+                                <tr>
+                                    <th style="width: 12%;">รอบที่</th>
+                                    <th style="width: 18%;">วันที่ดำเนินการ</th>
+                                    <th style="width: 20%;">หมายเลข (Serial No)</th>
+                                    <th style="width: 30%;">ตำแหน่ง (Location)</th>
+                                    <th style="width: 20%;">สายทางพิเศษ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dash_recent_table"></tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="full-width-container modern-card" style="flex: 1.5; padding: 20px; margin: 0; display: flex; flex-direction: column;">
+                        <h3 class="text-primary" style="margin-top: 0; font-weight: bold;">📉 สถิติอุปกรณ์ที่ชำรุดบ่อย</h3>
+                        <div style="flex: 1; position: relative; width: 100%; min-height: 250px;">
+                            <canvas id="defectChart"></canvas>
+                            <div id="no_defect_msg" style="display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: var(--text-success); font-weight: bold; font-size: 18px; text-align: center;">
+                                🎉 อุปกรณ์ปกติ 100% <br><span style="font-size: 14px; opacity: 0.7;">(ยังไม่มีรายการชำรุด)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div id="section_project" class="content-section">
+            <div class="full-width-container modern-card">
+                <h2 class="text-primary">โครงการ OD MA</h2>
+                <h3 class="text-primary" style="opacity: 0.8;">รายละเอียด: ระบบกล้องอ่านแผ่นป้ายทะเบียน (ALPR) และตู้ควบคุมกลางแจ้ง</h3>
+                <hr style="margin: 20px 0; border: 0; border-top: 1px solid var(--border-color);">
+                
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h4 class="text-primary" style="margin: 0; font-size: 18px; font-weight: bold;">📋 ฐานข้อมูลจุดติดตั้งและสถานะการบำรุงรักษา</h4>
+                    <button class="btn btn-green" onclick="openStationModal()">➕ เพิ่มจุดติดตั้งใหม่</button>
+                </div>
+                <table class="custom-table table-hover">
+                    <thead>
+                        <tr>
+                            <th style="width: 8%;">ลำดับ (Station ID)</th>
+                            <th style="width: 25%;">ตำแหน่ง (Location)</th>
+                            <th style="width: 12%;">หมายเลข (Serial No)</th>
+                            <th style="width: 20%;">สายทางพิเศษ (Expressway)</th>
+                            <th style="width: 10%;">หน่วยงาน</th>
+                            <th style="width: 10%;">เลข TOR</th>
+                            <th style="width: 15%;">สถานะการบำรุงรักษา</th>
+                            <th style="width: 10%;">จัดการข้อมูล</th>
+                        </tr>
+                    </thead>
+                    <tbody id="station_table_body"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="section_pm" class="content-section">
+            <div class="full-width-container modern-card">
+                <h2 class="text-primary" style="text-align: center;">ระบบกล้องอ่านแผ่นป้ายทะเบียน (ALPR) และตู้ควบคุมกลางแจ้ง</h2>
+                <h3 class="text-primary" style="text-align: center; margin-bottom: 25px; opacity: 0.8;">รายงานการบำรุงรักษาอุปกรณ์ (Equipment PM)</h3>
+                
+                <div class="bg-panel" style="padding: 15px; border-radius: 8px; margin-bottom: 20px; display: flex; align-items: center; gap: 15px;">
+                    <label class="text-primary" style="font-weight: bold; font-size: 15px;">🛠 โหมดทำงาน:</label>
+                    <select id="pm_mode_select" class="form-control-theme" style="font-weight: bold;" onchange="togglePmMode()">
+                        <option value="new">➕ บันทึกข้อมูล PM ใหม่</option>
+                        <option value="edit">✏️ ค้นหา เพื่อแก้ไขหรือลบประวัติ</option>
+                    </select>
+                    <select id="pm_edit_select" class="form-control-theme" style="display: none; flex: 1; font-weight: bold;" onchange="loadPmForEdit()">
+                        <option value="">-- โปรดเลือกใบรายงาน PM ที่ต้องการแก้ไข --</option>
+                    </select>
+                </div>
+
+                <form id="pmForm">
+                    <input type="hidden" id="edit_row_number">
+                    <input type="hidden" id="form_tor">
+                    <input type="hidden" id="old_img_setup">
+                    <input type="hidden" id="old_img_device">
+                    <input type="hidden" id="old_img_process">
+                    <input type="hidden" id="old_img_other">
+
+                    <table class="pm-header-table">
+                        <tr>
+                            <td rowspan="2" class="header-title-block" style="width: 15%;">จุดติดตั้ง</td>
+                            <td class="header-title-block" style="width: 15%;">ตำแหน่ง</td>
+                            <td class="header-input-block" style="width: 35%;">
+                                <select id="form_select_location" class="form-control-theme"><option value="">-- เลือกค้นหาจากชื่อตำแหน่ง --</option></select>
+                            </td>
+                            <td class="header-title-block" style="width: 15%;">วันที่ดำเนินการ</td>
+                            <td class="header-input-block" style="width: 20%;">
+                                <input type="date" id="form_pm_date" class="form-control-theme" required>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="header-title-block">หมายเลข</td>
+                            <td class="header-input-block">
+                                <select id="form_select_serial" class="form-control-theme"><option value="">-- เลือกค้นหาจากหมายเลข --</option></select>
+                            </td>
+                            <td class="header-title-block">สายทางพิเศษ</td>
+                            <td class="header-input-block">
+                                <input type="text" id="form_expressway" class="form-control-theme auto-fill-text" readonly placeholder="ดึงข้อมูลอัตโนมัติ">
+                            </td>
+                        </tr>
+                    </table>
+
+                    <table class="custom-table table-hover">
+                        <thead>
+                            <tr><th style="width: 12%;">รายการอุปกรณ์</th><th style="width: 18%;">รายการตรวจสอบ</th><th style="width: 44%;">รายละเอียดการตรวจสอบ</th><th style="width: 8%;">ปกติ</th><th style="width: 8%;">ขัดข้อง</th><th style="width: 10%;">หมายเหตุ</th></tr>
+                        </thead>
+                        <tbody id="form_checklistBody"></tbody>
+                    </table>
+
+                    <div style="margin-top: 20px;">
+                        <label class="text-primary" style="font-weight: bold; font-size: 14px;">📝 ข้อความเพิ่มเติม / ปัญหาที่พบ:</label>
+                        <textarea id="form_additional_comment" class="form-control-theme" rows="3" style="width: 100%; margin-top: 5px;" placeholder="ระบุข้อความเพิ่มเติม หรือรายละเอียดปัญหาที่พบหน้างาน (จะแสดงในหน้าพิมพ์ PDF)..."></textarea>
+                    </div>
+
+                    <div class="upload-grid">
+                        <div class="upload-card">
+                            <label>1. ภาพรวมจุดติดตั้ง</label>
+                            <input type="file" id="img_setup" accept="image/*" multiple onchange="previewImages(this, 'preview_setup')">
+                            <div id="preview_setup" class="preview-container"></div>
+                        </div>
+                        <div class="upload-card">
+                            <label>2. ภาพรวมอุปกรณ์</label>
+                            <input type="file" id="img_device" accept="image/*" multiple onchange="previewImages(this, 'preview_device')">
+                            <div id="preview_device" class="preview-container"></div>
+                        </div>
+                        <div class="upload-card">
+                            <label>3. ภาพขณะดำเนินการ</label>
+                            <input type="file" id="img_process" accept="image/*" multiple onchange="previewImages(this, 'preview_process')">
+                            <div id="preview_process" class="preview-container"></div>
+                        </div>
+                        <div class="upload-card">
+                            <label>4. ภาพอื่นๆ</label>
+                            <input type="file" id="img_other" accept="image/*" multiple onchange="previewImages(this, 'preview_other')">
+                            <div id="preview_other" class="preview-container"></div>
+                        </div>
+                    </div>
+
+                    <div style="text-align: center; margin-top: 30px; display: flex; justify-content: center; gap: 15px;" id="pm_action_buttons">
+                        <button type="button" class="btn btn-green" style="padding: 15px 50px; font-size: 18px;" id="btnSubmit">📥 บันทึกข้อมูลเข้าสู่ระบบ</button>
+                        <button type="button" class="btn btn-blue" style="padding: 15px 50px; font-size: 18px; display: none;" id="btnUpdate">💾 บันทึกการแก้ไขข้อมูล</button>
+                        <button type="button" class="btn btn-red" style="padding: 15px 50px; font-size: 18px; display: none;" id="btnDelete">🗑️ ลบประวัติใบงานนี้</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div id="section_report" class="content-section">
+            <div style="display: flex; gap: 20px; justify-content: flex-start; align-items: flex-start; width: 100%; height: 100%;">
+                
+                <div class="report-side-panel modern-card no-print" style="flex: 1; max-width: 45%;">
+                    <h3 class="text-primary" style="margin-top: 0; border-bottom: 2px solid var(--border-color); padding-bottom: 10px; font-size: 16px; font-weight: bold;">📑 รายการใบงาน PM ทั้งหมด</h3>
+                    <div style="overflow-y: auto; max-height: calc(100vh - 120px); padding-right: 5px;">
+                        <table class="custom-table table-hover" style="margin-top: 0; border: none; font-size: 12px;">
+                            <thead style="position: sticky; top: 0; z-index: 1;">
+                                <tr>
+                                    <th id="th_sort_stationId" style="width: 10%; cursor: pointer; user-select: none;" onclick="sortSideTable('stationId')" title="เรียงตาม Station ID">เลข TOR ↕️</th>
+                                    <th style="width: 8%;">รอบ</th>
+                                    <th id="th_sort_date" style="width: 15%; cursor: pointer; user-select: none;" onclick="sortSideTable('date')" title="คลิกเพื่อเรียงลำดับ">วันที่ ↕️</th>
+                                    <th id="th_sort_serial" style="width: 18%; cursor: pointer; user-select: none;" onclick="sortSideTable('serial')" title="คลิกเพื่อเรียงลำดับ">หมายเลข ↕️</th>
+                                    <th id="th_sort_location" style="width: 30%; cursor: pointer; user-select: none;" onclick="sortSideTable('location')" title="คลิกเพื่อเรียงลำดับ">ตำแหน่ง (Location) ↕️</th>
+                                    <th style="width: 19%;">จัดการ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="side_report_list_table_body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div style="display: flex; flex-direction: column; align-items: center; flex: 1.2; overflow-y: auto; max-height: 100vh; padding-right: 10px;">
+                    
+                    <div class="control-panel modern-card no-print" style="width: 100%; max-width: 100%;">
+                        <div class="search-group bg-panel" style="justify-content: center; padding: 15px; border-radius: 8px;">
+                            <label>🔄 เลือกรอบ:</label>
+                            <select id="search_round" class="form-control-theme"><option value="">-- ทุกรอบ --</option></select>
+                            
+                            <label>📅 วันที่:</label>
+                            <select id="search_date" class="form-control-theme"><option value="">-- ทุกวันที่ --</option></select>
+                            
+                            <label>📍 ตำแหน่ง:</label>
+                            <select id="search_location" class="form-control-theme"><option value="">-- ทุกตำแหน่ง --</option></select>
+                            
+                            <button class="btn btn-gray" onclick="clearSearch()">ล้างค่า</button>
+                        </div>
+                        
+                        <div class="action-group" style="margin-top: 15px;">
+                            <select id="select_report" style="display: none;"></select>
+                            <div class="action-buttons-container">
+                                <button class="btn btn-blue" onclick="fetchReportData()">📑 โหลดรายงานปัจจุบัน</button>
+                                <button class="btn btn-blue" style="background-color: #0288d1;" onclick="loadAllReportsToPreview()">📑 โหลดรายงานเข้า PDF ทั้งหมด</button>
+                                <button class="btn btn-green" onclick="window.print()">🖨️ Save as PDF</button>
+                                <button class="btn btn-orange" onclick="printAllReports()">🖨️ Save All as PDF</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- พื้นที่แสดง PDF (พื้นหลังกระดาษต้องเป็นสีขาวเสมอ) -->
+                    <div id="pdf_preview_area" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+                        <div class="page" id="page1" style="display: none;">
+                            <h2 style="text-align: center; width: 100%;">ระบบกล้องอ่านแผ่นป้ายทะเบียน (ALPR) และตู้ควบคุมกลางแจ้ง</h2>
+                            <h3 style="text-align: center; width: 100%;">รายงานการบำรุงรักษาอุปกรณ์ (Equipment PM)</h3>
+                            <div id="header_page1"></div>
+                            <table style="margin-top: 0;">
+                                <thead>
+                                    <tr>
+                                        <td class="bg-gray" style="width: 15%;">รายการอุปกรณ์</td>
+                                        <td class="bg-gray" style="width: 25%;">รายการตรวจสอบ</td>
+                                        <td class="bg-gray" style="width: 40%;">รายละเอียดการตรวจสอบ</td>
+                                        <td class="bg-gray" style="width: 5%;">ปกติ</td>
+                                        <td class="bg-gray" style="width: 5%;">ขัดข้อง</td>
+                                        <td class="bg-gray" style="width: 10%;">หมายเหตุ</td>
+                                    </tr>
+                                </thead>
+                                <tbody id="report_checklist"></tbody>
+                            </table>
+                            <div style="margin-top: 15px; padding: 10px; border: 1px solid #000; font-size: 12px; min-height: 45px;">
+                                <b>ข้อความเพิ่มเติม / ปัญหาที่พบ:</b> <span id="report_additional_comment_text">-</span>
+                            </div>
+                            <div class="signature-section">
+                                <div class="sig-box">ลงชื่อ................................................<br>(นายชาริทัศน์ นาคประทุม)<br>วันที่........../........../..........<br>ผู้ปฏิบัติงาน</div>
+                                <div class="sig-box">ลงชื่อ................................................<br>(นางสาวภิญญดา ศิริสาคร)<br>วันที่........../........../..........<br>ผู้ตรวจสอบ</div>
+                            </div>
+                        </div>
+
+                        <div class="page" id="page2" style="display: none;">
+                            <h2 style="text-align: center; width: 100%;">ระบบกล้องอ่านแผ่นป้ายทะเบียน (ALPR) และตู้ควบคุมกลางแจ้ง</h2>
+                            <h3>รายงานภาพถ่ายการบำรุงรักษา (Photo Report)</h3>
+                            <div id="header_page2"></div>
+                            <div class="photo-section" id="section_setup"><div class="photo-title">ภาพรวมจุดติดตั้ง (เสา, กล้อง, และตู้)</div><div class="photo-box" id="photo_setup"></div></div>
+                            <div class="photo-section" id="section_device"><div class="photo-title">ภาพรวมอุปกรณ์</div><div class="photo-box" id="photo_device"></div></div>
+                        </div>
+
+                        <div class="page" id="page3" style="display: none;">
+                            <h2 style="text-align: center; width: 100%;">ระบบกล้องอ่านแผ่นป้ายทะเบียน (ALPR) และตู้ควบคุมกลางแจ้ง</h2>
+                            <h3>รายงานภาพถ่ายการบำรุงรักษา (Photo Report)</h3>
+                            <div id="header_page3"></div>
+                            <div class="photo-section" id="section_process"><div class="photo-title">ภาพขณะดำเนินการ</div><div class="photo-box" id="photo_process"></div></div>
+                            <div class="photo-section" id="section_other"><div class="photo-title">ภาพอื่นๆ</div><div class="photo-box" id="photo_other"></div></div>
+                        </div>
+
+                        <div id="bulk_print_container"></div>
+                        
+                        <div id="empty_pdf_state" style="text-align: center; color: var(--text-muted); font-size: 18px; padding: 50px;">
+                            👈 กรุณาคลิกเลือกใบงานจากรายการด้านซ้าย หรือคลิกที่ <b class="text-primary">ตำแหน่ง/หมายเลข</b> เพื่อเปิดดูรายงาน
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="stationModal">
+        <div class="modal-content modern-card">
+            <h3 id="modal_title" class="text-primary">เพิ่มจุดติดตั้งใหม่</h3>
+            <div class="form-group"><label>ตำแหน่ง (Location)</label><input type="text" id="st_location" class="form-control-theme"></div>
+            <div class="form-group"><label>หมายเลข (Serial No)</label><input type="text" id="st_serial" class="form-control-theme"></div>
+            <div class="form-group"><label>สายทางพิเศษ (Expressway)</label><input type="text" id="st_expressway" class="form-control-theme"></div>
+            <div class="form-group"><label>หน่วยงาน (Department)</label><input type="text" id="st_department" class="form-control-theme"></div>
+            <div class="form-group"><label>เลข TOR</label><input type="text" id="st_tor" class="form-control-theme"></div>
+            <div style="display: flex; gap: 10px; margin-top: 25px;">
+                <button class="btn btn-gray" style="flex: 1;" onclick="closeStationModal()">ยกเลิก</button>
+                <button class="btn btn-green" style="flex: 1;" onclick="saveStation()">บันทึกข้อมูล</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
